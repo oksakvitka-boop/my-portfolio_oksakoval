@@ -410,7 +410,7 @@
       {name:"Graphic drawings",category:"",type:"photo",image:"assets/graphic-drawings/illustration-01.webp",illustrations:["assets/graphic-drawings/illustration-01.webp","assets/graphic-drawings/illustration-02.webp","assets/graphic-drawings/illustration-03.webp","assets/graphic-drawings/illustration-04.webp"]},
       {name:"Blender 3D Renders",category:"",type:"photo",image:"assets/blender-3d/ring-original.jpg",renderGallery:["assets/blender-3d/ring-original.jpg"]},
       {name:"Up Coming",category:"",type:"photo",image:"assets/upcoming/cover.png",pendingSlot:true},
-      {name:"Zlato Epic Sale",category:"Landing Page Design",label:"",type:"photo",image:"assets/zlato-epic-sale-cover.jpg",fullPageParts:["assets/zlato-parts/part-01.bin","assets/zlato-parts/part-02.bin","assets/zlato-parts/part-03.bin","assets/zlato-parts/part-04.bin","assets/zlato-parts/part-05.bin","assets/zlato-parts/part-06.bin","assets/zlato-parts/part-07.bin","assets/zlato-parts/part-08.bin","assets/zlato-parts/part-09.bin","assets/zlato-parts/part-10.bin"],hideCaption:false},
+      {name:"Zlato Epic Sale",category:"Landing Page Design",label:"",type:"photo",image:"assets/zlato-epic-sale-cover.jpg",fullPageImage:"assets/zlato-full-original.jpg",hideCaption:false},
       {name:"Предметна фотографія",category:"Парфумерія · Косметика",type:"photo",image:"assets/product-photography/cover-square.jpg?v=20261117-photos",photographyGallery:[{"src":"assets/product-photography/01.jpg","alt":"Antonio Banderas Her Secret — предметна фотографія парфумів на рожевому фоні"},{"src":"assets/product-photography/02.jpg","alt":"Pomellato NUDO — предметна фотографія парфумів у ніжній композиції"},{"src":"assets/product-photography/03.jpg","alt":"Beauty photography — косметичні пензлі та аксесуари"},{"src":"assets/product-photography/04.jpg","alt":"Lancôme La Vie Est Belle — рекламна предметна фотографія парфумів"},{"src":"assets/product-photography/05.jpg","alt":"Beauty flat lay — добірка косметичних і доглядових засобів"},{"src":"assets/product-photography/06.jpg","alt":"Tony Moly Banana Hand Milk — яскрава предметна фотографія косметики"},{"src":"assets/product-photography/07.jpg","alt":"Ungaro — рекламна предметна фотографія чоловічої парфумерії"}]},
       {name:"Логотипи",category:"Розробка логотипів",type:"photo",image:"assets/logos/01-komod-cup.jpg?v=logos-20261117",logosGallery:[{"src":"assets/logos/01-komod-cup.jpg","alt":"КОМОД — логотип на кавовому стаканчику"},{"src":"assets/logos/02-komod-packaging.jpg","alt":"КОМОД — фірмове пакування та бірка"},{"src":"assets/logos/03-survival-academy.jpg","alt":"Survival Academy — логотип на футболці"},{"src":"assets/logos/04-faini-maliata.jpg","alt":"Файні малята — логотип на дитячій футболці"},{"src":"assets/logos/05-bw-coffee.jpg","alt":"BW & coffe — логотип у кав’ярні"},{"src":"assets/logos/06-favorite-food.jpg","alt":"Favorite Food — логотип на стіні закладу"},{"src":"assets/logos/07-grand-event.jpg","alt":"Grand Event Decor — логотип на папері"},{"src":"assets/logos/08-happy-day.jpg","alt":"Happy Day studio — логотип на поліграфії"},{"src":"assets/logos/09-luxury-comfort.jpg","alt":"Luxury Comfort — логотип на темній поверхні"},{"src":"assets/logos/10-rainbow-color.jpg","alt":"Rainbow Color — логотип на пакуванні"},{"src":"assets/logos/11-intime.jpg","alt":"InTime — логотип на пакеті"},{"src":"assets/logos/12-twinkle-story.jpg","alt":"Twinkle Story — логотип на листівці"},{"src":"assets/logos/13-ukrednist.jpg","alt":"UKRednist — логотип на футболці"},{"src":"assets/logos/14-cupcakery.png","alt":"Chmura Cukru — логотип на пакуванні десертів"},{"src":"assets/logos/15-natural-farm.webp","alt":"Natural Farm — логотип у вишивці та на папері"},{"src":"assets/logos/16-komod-brandbook.webp","alt":"КОМОД — презентація логотипа в кількох кольорових варіантах"}]},
       {name:"Miel de la Montaña",category:"Айдентика · Візуалізація бренду",type:"photo",image:"assets/miel-de-la-montana/honey-cover.webp?v=20261117",honeyGallery:[{src:"assets/miel-de-la-montana/honey-business-cards.webp",alt:"Miel de la Montaña — преміальний дизайн візиток у темній палітрі із золотими акцентами"},{src:"assets/miel-de-la-montana/honey-jars-studio.webp",alt:"Miel de la Montaña — дизайн етикеток меду, фронтальна і зворотна сторони в інтер’єрі"},{src:"assets/miel-de-la-montana/honey-jars-mountains.webp",alt:"Miel de la Montaña — візуалізація пакування меду на фоні гір та пасіки"},{src:"assets/miel-de-la-montana/honey-brand-stationery.webp",alt:"Miel de la Montaña — брендована фактурна паперова композиція з медом і квітами"}]},
@@ -550,29 +550,15 @@
         modalContent.innerHTML='<div class="eyebrow">GRAPHIC DESIGN / CASE '+String(i+1).padStart(2,'0')+'</div><h2 class="modal-heading modal-heading-small" id="modalTitle">'+esc(item.name)+'</h2><p class="beauty-intro">Рекламні банери для косметики, парфумерії та доглядових засобів · Digital advertising</p><div class="beauty-showcase"><div class="beauty-video"><iframe src="'+esc(player)+'" title="Beauty & Cosmetics — рекламне відео" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>'+bannerMarkup+'</div>';
         showModal();return;
       }
-      if(item.fullPageParts){
+      if(item.fullPageImage){
         modalContent.innerHTML='<div class="eyebrow">GRAPHIC DESIGN / CASE '+String(i+1).padStart(2,'0')+'</div><h2 class="modal-heading modal-heading-small" id="modalTitle">'+esc(item.name)+' — '+esc(item.category)+'</h2><div class="landing-page-showcase"><p class="landing-loading" id="zlatoLoading" role="status">Завантаження повного дизайну в оригінальній якості…</p><img id="zlatoFullImage" width="1400" height="7982" alt="Повний дизайн лендингу Zlato Epic Sale" decoding="async" style="display:none"></div>';
         showModal();
         const requestId=++landingRequestId;
-        Promise.all(item.fullPageParts.map(path=>fetch(path).then(response=>{
-          if(!response.ok)throw new Error('HTTP '+response.status);
-          return response.arrayBuffer();
-        }))).then(buffers=>{
-          if(requestId!==landingRequestId)return;
-          const original=new Blob(buffers,{type:'image/jpeg'});
-          if(original.size!==4895407)throw new Error('Incomplete original');
-          landingBlobUrl=URL.createObjectURL(original);
-          const photo=modalContent.querySelector('#zlatoFullImage');
-          const status=modalContent.querySelector('#zlatoLoading');
-          if(!photo)return;
-          photo.onload=()=>{if(status)status.remove();photo.style.display='block';};
-          photo.onerror=()=>{if(status)status.textContent='Не вдалося відобразити зображення. Онови сторінку.';};
-          photo.src=landingBlobUrl;
-        }).catch(()=>{
-          if(requestId!==landingRequestId)return;
-          const status=modalContent.querySelector('#zlatoLoading');
-          if(status)status.textContent='Не вдалося завантажити оригінал. Перевір з’єднання та онови сторінку.';
-        });
+        const photo=modalContent.querySelector('#zlatoFullImage');
+        const status=modalContent.querySelector('#zlatoLoading');
+        photo.onload=()=>{if(requestId!==landingRequestId)return;if(status)status.remove();photo.style.display='block';};
+        photo.onerror=()=>{if(requestId===landingRequestId&&status)status.textContent='Не вдалося завантажити оригінал. Перевір з’єднання та онови сторінку.';};
+        photo.src=item.fullPageImage;
         return;
       }
       if(item.externalUrl && !(item.gallery&&item.gallery.length)){
