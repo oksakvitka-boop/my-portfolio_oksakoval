@@ -1,0 +1,162 @@
+name: Optimize portfolio media without quality loss
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/optimize-portfolio-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: portfolio-media-optimization
+  cancel-in-progress: false
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Join chunks and relocate MP4 index without re-encoding
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import glob, json, re, shutil, subprocess, tempfile, struct, hashlib
+          
+          root=Path(".")
+          split={
+           "cherry-chocolate-splash":("ai-video",24),
+           "where-the-light-leads":("ai-video",40),
+           "royal-ring-collection":("blender-video",63),
+           "diamond-aura":("blender-video",40),
+           "elven-crossing":("blender-video",55),
+           "hearts-of-light":("blender-video",44),
+          }
+          def probe(p):
+              return json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(p)]))
+          def stream_signature(meta):
+              return [(s.get("codec_type"),s.get("codec_name"),s.get("width"),s.get("height"),s.get("sample_rate"),s.get("channels"),s.get("pix_fmt"),s.get("color_space"),s.get("color_transfer"),s.get("color_primaries")) for s in meta["streams"]]
+          def faststart(p):
+              size=p.stat().st_size
+              with p.open("rb") as f:
+                  pos=0
+                  while pos+8<=size:
+                      f.seek(pos)
+                      n,typ=struct.unpack(">I4s",f.read(8))
+                      if n==1: n=struct.unpack(">Q",f.read(8))[0]
+                      elif n==0: n=size-pos
+                      if n<8 or pos+n>size: return False
+                      if typ==b"moov": return True
+                      if typ==b"mdat": return False
+                      pos+=n
+              return False
+          def remux(src,out):
+              original=probe(src)
+              if not any(s["codec_type"]=="video" for s in original["streams"]): raise RuntimeError(f"No video: {src}")
+              if faststart(src):
+                  if src!=out: shutil.copyfile(src,out)
+              else:
+                  subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-xerror","-y","-i",str(src),"-map","0","-map_metadata","0","-map_chapters","0","-c","copy","-movflags","+faststart",str(out)],check=True)
+              final=probe(out)
+              assert stream_signature(original)==stream_signature(final), f"Stream mismatch: {src}"
+              assert abs(float(original["format"]["duration"])-float(final["format"]["duration"]))<0.15, f"Duration mismatch: {src}"
+              assert faststart(out), f"Not fast start: {out}"
+              assert out.stat().st_size<95*1024*1024, f"File too large: {out}"
+              print(f"{src.name}: {src.stat().st_size} -> {out.stat().st_size} bytes, unchanged codecs and resolution")
+          def set_page(slug,folder):
+              page=Path(slug+".html")
+              old=page.read_text()
+              if ".part" not in old: return
+              section="ai" if folder=="ai-video" else "blender"
+              old=old.replace('preload="none"','preload="metadata"')
+              old=re.sub(r'(<video\b[^>]*>)',r'\1\n        <source src="assets/'+folder+'/'+slug+'.mp4" type="video/mp4">',old,count=1)
+              # Preserve original HTML/CSS and error text. Only replace chunk loader.
+              js="""  <script>
+              const film=document.getElementById('film');
+              const playerArea=document.getElementById('playerArea');
+              film.addEventListener('error',()=>playerArea.classList.add('is-error'));
+              film.querySelector('source').addEventListener('error',()=>playerArea.classList.add('is-error'));
+              film.addEventListener('playing',()=>playerArea.classList.remove('is-error'));
+              document.addEventListener('keydown',e=>{if(e.key==='Escape')window.location.href='index.html#SECTION';});
+              film.play().catch(e=>{if(e.name==='NotAllowedError'){film.muted=true;film.play().catch(()=>{});}});
+            </script>""".replace("SECTION",section)
+              old,n=re.subn(r'  <script>[\s\S]*?</script>',lambda _:js,old,count=1)
+              assert n==1 and '<source src=' in old
+              page.write_text(old)
+          with tempfile.TemporaryDirectory() as tmp:
+              work=Path(tmp)
+              for slug,(folder,count) in split.items():
+                  d=Path("assets")/folder
+                  parts=[d/f"{slug}.part{i:02d}" for i in range(count)]
+                  dst=d/(slug+".mp4")
+                  if dst.exists() and not any(p.exists() for p in parts):
+                      assert faststart(dst)
+                      set_page(slug,folder)
+                      continue
+                  assert all(p.is_file() for p in parts), f"Missing chunks: {slug}"
+                  src=work/(slug+"-original.mp4")
+                  with src.open("wb") as out:
+                      for p in parts:
+                          with p.open("rb") as inp: shutil.copyfileobj(inp,out)
+                  remux(src,dst)
+                  set_page(slug,folder)
+                  for p in parts: p.unlink()
+              for folder in ("ai-video","blender-video"):
+                  for p in sorted((Path("assets")/folder).glob("*.mp4")):
+                      if faststart(p):
+                          print(f"Already fast-start: {p}")
+                          continue
+                      out=work/("direct-"+p.name)
+                      remux(p,out)
+                      shutil.copyfile(out,p)
+              # Full-size graphic: combine identical bytes, no recompression.
+              parts=[Path("assets/zlato-parts")/f"part-{i:02d}.bin" for i in range(1,11)]
+              dst=Path("assets/zlato-full-original.jpg")
+              if all(p.is_file() for p in parts):
+                  with dst.open("wb") as out:
+                      for p in parts:
+                          with p.open("rb") as inp: shutil.copyfileobj(inp,out)
+                  assert dst.stat().st_size==4895407
+                  with dst.open("rb") as f:
+                      assert f.read(2)==b"\xff\xd8"
+                  page=Path("index.html")
+                  old=page.read_text()
+                  old,n=re.subn(r'fullPageParts:\[[^\]]+\]', 'fullPageImage:"assets/zlato-full-original.jpg"',old,count=1)
+                  assert n==1
+                  old=old.replace("if(item.fullPageParts){","if(item.fullPageImage){",1)
+                  a=old.index("        Promise.all(item.fullPageParts.map(")
+                  b=old.index("        return;",a)
+                  old=old[:a]+"""        const photo=modalContent.querySelector('#zlatoFullImage');
+                  const status=modalContent.querySelector('#zlatoLoading');
+                  photo.onload=()=>{if(requestId!==landingRequestId)return;if(status)status.remove();photo.style.display='block';};
+                  photo.onerror=()=>{if(requestId===landingRequestId&&status)status.textContent='Не вдалося завантажити оригінал. Перевір з’єднання та онови сторінку.';};
+                  photo.src=item.fullPageImage;
+          """+old[b:]
+                  page.write_text(old)
+                  for p in parts: p.unlink()
+              # Preserve autoplay where already used; browser may buffer as needed.
+              for page in Path(".").glob("*.html"):
+                  if page.stem not in set(split)|{"golden-orchard","dreamscape","ruby-heart","blooming-elegance","pastel-dreams","khizhanska-mountain-water","watermelon-royale","summer-vibes","crimson-reserve"}: continue
+                  old=page.read_text()
+                  new=old.replace('preload="auto"','preload="metadata"')
+                  if page.stem=="golden-orchard":
+                      new=new.replace('preload="metadata" aria-label=', 'preload="metadata" poster="assets/ai-video/jewelry-visualization-cover.jpg" aria-label=',1)
+                  if new!=old: page.write_text(new)
+          print("Verified media and updated pages.")
+          
+          PY
+      - name: Publish only verified changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- assets '*.html'
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Stream portfolio media directly without re-encoding"
+          git push origin HEAD:main
