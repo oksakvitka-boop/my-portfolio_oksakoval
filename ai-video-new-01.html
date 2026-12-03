@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#201c21">
-  <meta name="description" content="AI Video — Coming Soon 01">
-  <title>Coming Soon 01 | Portfolio</title>
+  <meta name="description" content="AI Video — Christmas Magic">
+  <title>Christmas Magic | Portfolio</title>
   <style>
     :root{color-scheme:dark;--pink:#b76d80;--ink:#f7f0f2}
     *{box-sizing:border-box}
@@ -18,7 +18,7 @@
     .viewer-kicker{font-size:10px;letter-spacing:.16em;font-weight:700;text-transform:uppercase;color:#e9b3c3;text-align:right}
     .viewer-main{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 16px 20px}
     .viewer-player{width:min(100%,480px,calc((100svh - 125px)*.5625));aspect-ratio:9 / 16;max-height:calc(100svh - 125px);position:relative;overflow:hidden;background:linear-gradient(155deg,#9d798a,#261c28 75%);box-shadow:0 12px 46px rgba(0,0,0,.4)}
-    .viewer-player iframe{display:block;width:100%;height:100%;border:0;background:#000}
+    .viewer-player video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
     .viewer-placeholder{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#201c21}
     .viewer-placeholder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     .viewer-placeholder p{position:relative;z-index:1;margin:20px;padding:14px 19px;background:#201c21dd;color:#fff;border-radius:4px;text-align:center;font-size:14px;line-height:1.5}
@@ -38,20 +38,21 @@
   </header>
   <main class="viewer-main">
     <div class="viewer-player" id="playerArea">
-      <div class="viewer-placeholder" id="pendingFilm"><img src="assets/ai-video/ai-video-new-01-cover.svg" alt=""><p>Відео буде додано незабаром.</p></div>
-      <iframe id="film" title="Coming Soon 01" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
+      <video id="film" controls playsinline preload="metadata" poster="assets/ai-video/ai-video-new-01-cover.svg" aria-label="Christmas Magic — AI Christmas advertising film">
+        <source src="assets/ai-video/christmas-magic.mp4" type="video/mp4">
+      </video>
+      <div class="viewer-placeholder" id="pendingFilm" hidden><img src="assets/ai-video/ai-video-new-01-cover.svg" alt=""><p>Відео буде додано незабаром.</p></div>
     </div>
   </main>
   <script>
-    // Insert the YouTube video ID here when the final project is available.
-    const youtubeId="";
-    if (/^[A-Za-z0-9_-]{11}$/.test(youtubeId)) {
-      const film=document.getElementById('film');
-      film.src='https://www.youtube.com/embed/'+youtubeId+'?autoplay=1&mute=1&playsinline=1&rel=0';
-      document.getElementById('pendingFilm').hidden=true;
-      film.hidden=false;
-    }
+    const film=document.getElementById('film');
+    const pending=document.getElementById('pendingFilm');
+    function unavailable(){film.hidden=true;pending.hidden=false;}
+    film.addEventListener('error',unavailable);
+    film.querySelector('source').addEventListener('error',unavailable);
+    film.addEventListener('playing',()=>{pending.hidden=true;film.hidden=false;});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')window.location.href='index.html#ai';});
+    film.play().catch(e=>{if(e.name==='NotAllowedError'){film.muted=true;film.play().catch(()=>{});}});
   </script>
 </body>
 </html>
