@@ -30,7 +30,6 @@ jobs:
           
           root=Path(".")
           split={
-           "where-the-light-leads":("ai-video",40),
            "royal-ring-collection":("blender-video",63),
            "diamond-aura":("blender-video",40),
            "elven-crossing":("blender-video",55),
