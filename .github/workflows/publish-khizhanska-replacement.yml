@@ -1,0 +1,57 @@
+name: Publish replacement Khizhanska film
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/ai-video/khizhanska-replacement-part-*.bin'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: khizhanska-replacement
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble verified original
+        id: assemble
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, os
+          folder=Path("assets/ai-video")
+          parts=[folder/f"khizhanska-replacement-part-{i:02d}.bin" for i in range(1,4)]
+          if not all(p.is_file() for p in parts):
+              print("Waiting for all three transfer parts; existing film unchanged.")
+              with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("ready=false\n")
+              raise SystemExit(0)
+          data=b"".join(p.read_bytes() for p in parts)
+          assert len(data)==53332736
+          assert hashlib.sha256(data).hexdigest()=="d94ecff433307e43a9ff6a3f0f501b7b52e3775c0c9e4e8c13face4c71f148a1"
+          (folder/"khizhanska-mountain-water-original.mp4").write_bytes(data)
+          old="assets/ai-video/khizhanska-mountain-water-original.mp4?v=aa2d6dba"
+          new="assets/ai-video/khizhanska-mountain-water-original.mp4?v=d94ecff4"
+          for name in ("index.html","khizhanska-mountain-water.html"):
+              p=Path(name)
+              s=p.read_text(encoding="utf-8")
+              assert s.count(old)==1, f"Unexpected video source in {name}"
+              s=s.replace(old,new)
+              if name=="khizhanska-mountain-water.html":
+                  s=s.replace('        <source src="assets/ai-video/khizhanska-mountain-water-optimized.mp4" type="video/mp4">\n',"")
+              p.write_text(s,encoding="utf-8")
+          for p in parts: p.unlink()
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("ready=true\n")
+          PY
+      - name: Commit only the verified replacement
+        if: steps.assemble.outputs.ready == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f assets/ai-video/khizhanska-mountain-water-original.mp4
+          git add -u -- assets/ai-video/khizhanska-replacement-part-01.bin assets/ai-video/khizhanska-replacement-part-02.bin assets/ai-video/khizhanska-replacement-part-03.bin index.html khizhanska-mountain-water.html
+          git commit -m "Replace Khizhanska film with verified full-quality original"
+          git push origin HEAD:main
