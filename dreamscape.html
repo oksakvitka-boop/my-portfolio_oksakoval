@@ -19,6 +19,10 @@
     .viewer-main{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 16px 20px}
     .viewer-player{width:min(100%,480px,calc((100svh - 125px)*.5625));aspect-ratio:9 / 16;max-height:calc(100svh - 125px);position:relative;overflow:hidden;background:linear-gradient(155deg,#9d798a,#261c28 75%);box-shadow:0 12px 46px rgba(0,0,0,.4)}
     .viewer-player iframe{display:block;width:100%;height:100%;border:0;background:#000}
+    .viewer-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .viewer-actions button{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid #8e737e;border-radius:99px;padding:9px 13px;cursor:pointer}
+    .viewer-actions button:disabled{opacity:.55;cursor:default}
+    .viewer-actions button:focus-visible{outline:2px solid #ffd0dd;outline-offset:2px}
     @media(max-width:600px){
       .viewer-top{padding:9px 14px}
       .back{padding:9px 13px;font-size:12px}
@@ -31,14 +35,35 @@
 <body>
   <header class="viewer-top">
     <a class="back" href="index.html#ai" aria-label="Повернутися назад до портфоліо"><span aria-hidden="true">←</span> Назад до портфоліо</a>
+    <div class="viewer-actions" aria-label="Керування відео">
+      <button id="togglePlayback" type="button" disabled>Пауза</button>
+      <button id="toggleSound" type="button" disabled>Увімкнути звук</button>
+    </div>
   </header>
   <main class="viewer-main">
     <div class="viewer-player" id="playerArea">
-      <iframe src="https://www.youtube.com/embed/sxAtatoRPeM?autoplay=1&amp;mute=1&amp;playsinline=1&amp;rel=0" title="Whispers of Elegance" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <iframe id="film" src="https://www.youtube.com/embed/sxAtatoRPeM?autoplay=1&amp;mute=1&amp;playsinline=1&amp;rel=0&amp;controls=0&amp;enablejsapi=1&amp;origin=https%3A%2F%2Foksakvitka-boop.github.io" title="Whispers of Elegance" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
   </main>
   <script>
     document.addEventListener('keydown',e=>{if(e.key==='Escape')window.location.href='index.html#ai';});
+    let player;
+    const playback=document.getElementById('togglePlayback');
+    const sound=document.getElementById('toggleSound');
+    function refreshControls(){
+      if(!player || typeof player.getPlayerState!=='function') return;
+      playback.textContent=player.getPlayerState()===1?'Пауза':'Відтворити';
+      sound.textContent=player.isMuted()?'Увімкнути звук':'Вимкнути звук';
+    }
+    window.onYouTubeIframeAPIReady=function(){
+      player=new YT.Player('film',{events:{
+        onReady:function(){playback.disabled=false;sound.disabled=false;refreshControls();},
+        onStateChange:refreshControls
+      }});
+    };
+    playback.addEventListener('click',()=>{if(!player)return; if(player.getPlayerState()===1)player.pauseVideo();else player.playVideo();});
+    sound.addEventListener('click',()=>{if(!player)return; if(player.isMuted())player.unMute();else player.mute();refreshControls();});
   </script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
 </body>
 </html>
