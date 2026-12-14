@@ -308,6 +308,32 @@
     .hero-socials a[href]:focus-visible{outline:2px solid #fff;outline-offset:3px}
     @media(max-width:900px){.hero-socials{left:auto;top:auto;right:5%;bottom:22px;transform:none}}
     @media(max-width:720px){.hero.hero-floral .hero-bottom{gap:14px}.hero-socials{right:17px;bottom:18px;gap:0}.hero-socials a{width:42px;height:42px}.hero-socials svg{width:23px;height:23px}}
+    /* YouTube portfolio feature */
+    .yt-feature{display:grid;grid-template-columns:36% 64%;align-items:center;color:var(--ink)}
+    .yt-feature .section-head{display:block;margin:0}
+    .yt-feature h2{font-size:clamp(66px,8.7vw,135px)}
+    .yt-feature p{font-size:clamp(17px,1.6vw,24px);margin:24px 0 30px}
+    .yt-channel{display:inline-flex;align-items:center;gap:12px;padding:16px 23px;border-radius:99px;background:var(--ink);color:white;font-size:16px;font-weight:600;transition:background .25s}
+    .yt-channel:hover{background:#733749}
+    .yt-feature a:focus-visible{outline:3px solid #944258;outline-offset:6px}
+    .yt-art{position:relative;display:block;aspect-ratio:1.47}
+    .yt-art img{position:absolute;top:8%;left:3%;width:33%;height:84%;object-fit:cover;border:3px solid #fff9f6;box-shadow:0 14px 26px #49152b35;transform:rotate(-10deg);transition:transform .4s}
+    .yt-art img:nth-child(2){left:64%;transform:rotate(10deg)}
+    .yt-art img:nth-child(3){left:31%;top:0;width:38%;height:100%;transform:none}
+    .yt-art svg{position:absolute;width:12%;left:44%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 2px 5px #0004)}
+    @media(hover:hover){
+      .yt-art:hover img:first-child{transform:translateX(-3%) rotate(-12deg)}
+      .yt-art:hover img:nth-child(2){transform:translateX(3%) rotate(12deg)}
+      .yt-art:hover img:nth-child(3){transform:scale(1.035)}
+    }
+    @media(max-width:760px){
+      .yt-feature{grid-template-columns:1fr;text-align:center;gap:28px}
+      .yt-feature .section-head{display:contents}
+      .yt-feature p{margin:15px 0 0}
+      .yt-feature .yt-channel{grid-row:3;justify-self:center}
+      .yt-art{width:96%;max-width:510px;justify-self:center}
+      .yt-art img{border-width:2px}
+    }
   </style>
   <style>#portfolio-privacy-control,#portfolio-privacy-panel{display:none!important;visibility:hidden!important}</style>
   <script>
@@ -370,16 +396,25 @@
       </div>
     </section>
 
-    <section id="ai" class="section section-blush">
-      <div class="container">
-        <div class="section-head reveal">
-          <div><div class="eyebrow">02 / Vertical storytelling</div><h2>AI <em>video</em></h2></div>
-
-
+    <section id="ai" class="section section-blush" aria-labelledby="ai-title">
+      <div class="container yt-feature">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">02 / Vertical storytelling</div>
+            <h2 id="ai-title">AI <em>video</em></h2>
+            <p>Мої роботи на YouTube</p>
+          </div>
+          <a class="yt-channel" href="https://www.youtube.com/@oksana_koval-u4r" target="_blank" rel="noopener noreferrer">
+            <svg width="27" height="19" viewBox="0 0 27 19" aria-hidden="true"><rect width="27" height="19" rx="5" fill="#f00"/><path d="M11 5v9l8-4.5z" fill="white"/></svg>
+            Перейти на канал <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 12L12 2M2 2h10v10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </a>
         </div>
-        <div id="videoGrid" class="videos-grid"></div>
-
-
+        <a class="yt-art" href="https://www.youtube.com/@oksana_koval-u4r" target="_blank" rel="noopener noreferrer" aria-label="Переглянути відео Оксани Коваль на YouTube">
+          <img src="https://i.ytimg.com/vi/h-o44bHfIS8/oar2.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/ai-video/cherry-chocolate-splash-cover.webp'">
+          <img src="https://i.ytimg.com/vi/SbrLVN_I2TQ/oar2.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/ai-video/blooming-elegance-cover.jpg'">
+          <img src="https://i.ytimg.com/vi/2joLDBSWowc/oar2.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/ai-video/ruby-heart-cover.jpg'">
+          <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" stroke="white" stroke-width="2" fill="#28151b" fill-opacity=".2"/><path fill="white" d="M32 24v32l26-16z"/></svg>
+        </a>
       </div>
     </section>
 
@@ -433,23 +468,6 @@
       {name:"Beauty & Cosmetics",category:"Рекламні банери · косметика",image:"assets/cosmetics-banners/beauty-cover.jpg",label:"Slow Days",type:"can",a:"#ecc6a8",b:"#f4d9dc",text:"#784839",vimeoId:"339643732",vimeoHash:"ffca300aad",beautyBanners:["assets/cosmetics-banners/ahava.webp","assets/cosmetics-banners/biotherm.webp","assets/cosmetics-banners/hair-cosmetics.webp","assets/cosmetics-banners/justin-parfums.webp","assets/cosmetics-banners/basic-care.webp","assets/cosmetics-banners/luxury-cosmetics.webp","assets/cosmetics-banners/mens-grooming.webp","assets/cosmetics-banners/newborn-care.webp","assets/cosmetics-banners/spring-perfumes.webp","assets/cosmetics-banners/clean-week.webp"]},
       {name:"Машинна вишивка",category:"Розробка дизайнів",label:"",type:"photo",image:"assets/machine-embroidery.webp?v=cover-20261117",hideCaption:false,gallery:["assets/embroidery-gallery-01.webp","assets/embroidery-gallery-02.webp","assets/embroidery-gallery-03.webp","assets/embroidery-gallery-04.webp","assets/embroidery-gallery-05.webp"]}
     ];
-    const videos=[
-      {name:"Christmas Magic",category:"",poster:"assets/ai-video/christmas-magic-cover.webp",page:"ai-video-new-01.html?v=christmas-magic"},
-      {name:"Coming Soon 02",category:"",poster:"assets/ai-video/ai-video-new-02-cover.svg",page:"ai-video-new-02.html"},
-      {name:"Coming Soon 03",category:"",poster:"assets/ai-video/ai-video-new-03-cover.svg",page:"ai-video-new-03.html"},
-      {name:"Coming Soon 04",category:"",poster:"assets/ai-video/ai-video-new-04-cover.svg",page:"ai-video-new-04.html"},
-      {name:"Coming Soon 05",category:"",poster:"assets/ai-video/ai-video-new-05-cover.svg",page:"ai-video-new-05.html"},
-      {name:"Jewelry Advertising Visualization",category:"",poster:"assets/ai-video/jewelry-visualization-cover.jpg",page:"golden-orchard.html?v=yt-tzjzPgOXFLs"},
-      {name:"Whispers of Elegance",category:"",poster:"assets/ai-video/dreamscape-cover.jpg",page:"dreamscape.html?v=yt-sxAtatoRPeM-clean"},
-      {name:"Ruby Heart",category:"",poster:"assets/ai-video/ruby-heart-cover.jpg?v=ac67ada",page:"ruby-heart.html?v=yt-2joLDBSWowc"},
-      {name:"Blooming Elegance",category:"",poster:"assets/ai-video/blooming-elegance-cover.jpg",page:"blooming-elegance.html?v=yt-SbrLVN_I2TQ"},
-      {name:"Pastel Dreams",category:"",poster:"assets/ai-video/pastel-dreams-cover.webp?v=moon-scene-20261123",page:"pastel-dreams.html?v=yt-NQqvKq67rZs"},
-      {name:"Mountain Mineral Water",category:"",poster:"assets/ai-video/khizhanska-mountain-water-cover.webp?v=3f3b0474",page:"khizhanska-mountain-water.html"},
-      {name:"Watermelon Royale",category:"",poster:"assets/ai-video/watermelon-royale-closeup-cover.webp?v=ring-closeup-229",page:"watermelon-royale.html"},
-      {name:"Summer Vibes",category:"",poster:"assets/ai-video/summer-vibes-cover.webp",page:"summer-vibes-youtube.html"},
-      {name:"Cherry Chocolate Splash",category:"",poster:"assets/ai-video/cherry-chocolate-splash-cover.webp?v=20261124",page:"cherry-chocolate-splash.html?v=yt-h-o44bHfIS8"},
-      {name:"Where the Light Leads",category:"",poster:"assets/ai-video/where-the-light-leads-cover.webp",page:"where-the-light-leads.html?v=yt-FLRwJDPDIoE"}
-    ];
     const three=[
       {name:"Royal Ring Collection",page:"royal-ring-collection.html",category:"Blender • 3D Ring Visualization",poster:"assets/blender-video/royal-ring-collection-cover.webp?v=20261124"},
       {name:"Diamond Aura",page:"diamond-aura.html",category:"Blender • 3D Ring Visualization",poster:"assets/blender-video/diamond-aura-cover.webp?v=20261124"},
@@ -469,25 +487,12 @@
       if(item.image)return '<div class="art photo-art"><img src="'+esc(item.image)+'" alt="" loading="lazy" decoding="async"'+(item.coverContain?' style="object-fit:contain;background:#dedbda"':'')+'></div>';
       return '<div class="art '+item.type+' variant-'+variant+'" style="--a:'+item.a+';--b:'+item.b+';--txt:'+item.text+'"><div class="shine"></div><div class="art-word">'+esc(item.label)+'</div><div class="object"></div><div class="art-sub">A creative visual study / '+String(variant+1).padStart(2,'0')+'</div></div>';
     }
-    const projectGrid=document.getElementById("projectGrid"),videoGrid=document.getElementById("videoGrid"),threeGrid=document.getElementById("threeGrid");
+    const projectGrid=document.getElementById("projectGrid"),threeGrid=document.getElementById("threeGrid");
     projects.forEach((item,i)=>{
       const b=document.createElement("button");b.className="project-card reveal";b.type="button";
       b.setAttribute("aria-label","Відкрити проєкт "+item.name);
       b.innerHTML='<div class="art-wrap">'+artHTML(item)+'</div>'+(item.hideCaption?'':'<div class="project-meta"><div><h3>'+esc(item.name)+'</h3>'+(item.category?'<p>'+esc(item.category)+'</p>':'')+'</div><span class="arrow" aria-hidden="true">↗</span></div>');
       b.addEventListener("click",()=>openProject(item,"graphic",i));projectGrid.appendChild(b);
-    });
-    function videoArtHTML(item,i){
-      if(item.poster){
-        const fallback=item.a?'<div class="video-art" style="--va:'+item.a+';--vb:'+item.b+';--vc:'+item.c+';--vd:'+item.d+'"><div class="v-ornament"></div><div class="planet"></div><div class="horizon"></div><span class="v-num">AI / '+String(i+1).padStart(2,'0')+'</span><span class="v-title">'+esc(item.name)+'</span></div>':'';
-        return '<div class="video-frame">'+fallback+'<img class="ai-video-poster" src="'+esc(item.poster)+'" alt="" loading="lazy" decoding="async"><div class="play" aria-hidden="true">▶</div></div>';
-      }
-      return '<div class="video-frame"><div class="video-art" style="--va:'+item.a+';--vb:'+item.b+';--vc:'+item.c+';--vd:'+item.d+'"><div class="v-ornament"></div><div class="planet"></div><div class="horizon"></div><span class="v-num">AI / '+String(i+1).padStart(2,'0')+'</span><span class="v-title">'+esc(item.name)+'</span></div><div class="play" aria-hidden="true">▶</div></div>';
-    }
-    videos.forEach((item,i)=>{
-      const b=document.createElement("button");b.className="video-card reveal";b.type="button";b.setAttribute("aria-label","Відкрити AI-відеопроєкт "+item.name);
-      b.innerHTML=videoArtHTML(item,i)+'<div class="project-meta"><div><h3>'+esc(item.name)+'</h3></div><span class="arrow" aria-hidden="true">↗</span></div>';
-      const poster=b.querySelector(".ai-video-poster");if(poster)poster.addEventListener("error",()=>poster.remove());
-      b.addEventListener("click",()=>item.page?window.location.assign(item.page):(item.video?openBlenderVideo(item,i):openVideo(item,i)));videoGrid.appendChild(b);
     });
     // Set item.video to an MP4/WebM URL (and optionally item.poster) when files are added.
     function blenderVideoCoverHTML(item,i){
